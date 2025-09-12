@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Donate | RHCI{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="mb-4">Donate</h1>
+  <p>Support a patient today. 100% of your donation goes to patient care.</p>
+  <form>
+    <div class="mb-3">
+      <label for="amount" class="form-label">Donation Amount</label>
+      <input type="number" class="form-control" id="amount" placeholder="Enter amount">
+    </div>
+    <button type="submit" class="btn btn-primary">Donate Now</button>
+  </form>
+</div>
+{% endblock %}

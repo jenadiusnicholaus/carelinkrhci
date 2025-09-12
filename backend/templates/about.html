@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="site-section bg-light py-5">
+  <div class="container">
+    <div class="row align-items-center mb-5">
+      <div class="col-md-6 order-md-2 mb-4 mb-md-0">
+        <img src="{% static 'images/about_story.jpg' %}" alt="Our Story" class="img-fluid rounded shadow w-100" style="height:350px; object-fit:cover;">
+      </div>
+      <div class="col-md-6 order-md-1">
+        <h2 class="mb-3 text-success">Our Story</h2>
+        <p class="lead">Some stories are not just memories, they become movements.</p>
+        <p>
+          <strong>REIZA Health Care Initiative (RHCI)</strong> was born from the lives and legacies of three children who changed everything: <strong>Rehema, Isaac, and Zamda</strong>. Their names form <strong>REIZA</strong>, and their courage is the foundation of our mission.
+        </p>
+        <p>
+          We met these children in desperate need of care, bright and innocent lives held back not by illness alone, but by poverty. Despite the urgency, Zamda passed away before receiving help. Rehema and Isaac also developed several health complications. Their passing left a permanent mark on our hearts and a fierce determination in our souls.
+        </p>
+        <p>
+          <em>Never again should a child die because healthcare was out of reach. From this pain grew purpose.</em>
+        </p>
+        <p>
+          RHCI now works tirelessly across Tanzania to identify, support, and treat underserved patients. And to extend our reach further, we are launching <strong>CareLink</strong>, a mobile app that connects patients and health professionals in real-time. It allows those who can pay to access care, while their payments help fund those who cannot.
+        </p>
+        <p>
+          Donors can also contribute directly to patients in need through our real-time fundraising platform, creating a cycle of care, compassion, and equity.
+        </p>
+        <p>
+          <strong>CareLink</strong> is a product of RHCI's purpose. It uses technology to ensure that every patient, no matter their background, gets a chance at life, healing, and hope.
+        </p>
+        <p class="mb-1"><strong>With gratitude and commitment,</strong></p>
+        <p class="mb-0">Dr Ibrahim Batalingaya<br>
+        Chief Executive Director<br>
+        REIZA Health Care Initiative (RHCI)</p>
+      </div>
+    </div>
+
+    <div class="row text-center mb-5">
+      <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow h-100">
+          <div class="card-body">
+            <img src="{% static 'images/mission.png' %}" alt="Mission" class="mb-3" style="height:48px;">
+            <h5 class="card-title text-primary">Our Mission</h5>
+            <p class="card-text">
+              To expand access to essential, life-saving surgeries for underserved patients—especially children—in Tanzania by harnessing digital technology, strengthening community partnerships, and working closely with government structures.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow h-100">
+          <div class="card-body">
+            <img src="{% static 'images/vision.png' %}" alt="Vision" class="mb-3" style="height:48px;">
+            <h5 class="card-title text-primary">Our Vision</h5>
+            <p class="card-text">
+              A Tanzania where every underserved patient, regardless of their economic background, has equal access to quality healthcare through an integrated, transparent, and scalable digital health system.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow h-100">
+          <div class="card-body">
+            <img src="{% static 'images/carelink.png' %}" alt="CareLink" class="mb-3" style="height:48px;">
+            <h5 class="card-title text-primary">CareLink App</h5>
+            <p class="card-text">
+              Our innovative mobile app simplifies patient identification, verification, crowdfunding, and transportation—guaranteeing free and timely treatment for those in need.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
