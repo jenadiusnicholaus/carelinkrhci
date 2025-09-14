@@ -14,6 +14,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -47,7 +48,7 @@ INSTALLED_APPS = [
     'apps.referrals',
     'apps.payments',
     'apps.users',
-    'apps.reports',
+    'apps.reports',  
 ]
 
 MIDDLEWARE = [
@@ -130,6 +131,10 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
+# Media files (User uploads)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'cases')
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -137,21 +142,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 JAZZMIN_SETTINGS = {
     "site_title": "RHCI Admin",
-    "site_header": "RHCI Platform Admin",
+    "site_header": "RHCI ",
     "site_brand": "RHCI",
     "site_logo": "images/logo.jpg",  # Place your logo in static/images/
-    "welcome_sign": "Welcome to RHCI Admin",
+    "welcome_sign": "Welcome to RHCI",
     "copyright": "RHCI",
     "search_model": ["users.User", "beneficiaries.Patient", "donations.Donation"],
     "show_sidebar": True,
-    "navigation_expanded": True,
+    "navigation_expanded": False,  # <-- Make sidebar collapsed by default
     "hide_apps": [],
     "hide_models": [],
     "order_with_respect_to": [
         "users",
         "beneficiaries",
         "donations",
-        "core",
         "reports",
         "referrals",
         "payments",
@@ -160,26 +164,23 @@ JAZZMIN_SETTINGS = {
         "users": [
             {"name": "Create User", "url": "admin:users_user_add", "icon": "fas fa-user-plus"},
             {"name": "Invite User", "url": "/admin/users/user/invite/", "icon": "fas fa-envelope-open-text"},
-            {"name": "Deactivate User", "url": "/admin/users/user/", "icon": "fas fa-user-slash"},
+            
             {"name": "Role Assignment", "url": "/admin/users/user/", "icon": "fas fa-user-tag"},
-            {"name": "MFA Status", "url": "/admin/users/user/", "icon": "fas fa-shield-alt"},
+            
         ],
         "beneficiaries": [
             {"name": "Patients", "url": "admin:beneficiaries_patient_changelist", "icon": "fas fa-user-injured"},
             {"name": "Cases", "url": "admin:beneficiaries_patientcase_changelist", "icon": "fas fa-notes-medical"},
             {"name": "Approvals", "url": "/admin/beneficiaries/patientcase/", "icon": "fas fa-check-circle"},
-            {"name": "Publishing", "url": "/admin/beneficiaries/patientcase/", "icon": "fas fa-upload"},
-            {"name": "Pin to Homepage", "url": "/admin/beneficiaries/patientcase/", "icon": "fas fa-thumbtack"},
+           
         ],
         "donations": [
-            {"name": "Donor Profiles", "url": "admin:users_donorprofile_changelist", "icon": "fas fa-user-friends"},
+           
             {"name": "Donation History", "url": "admin:donations_donation_changelist", "icon": "fas fa-history"},
-            {"name": "GDPR/PDPA Requests", "url": "/admin/users/donorprofile/", "icon": "fas fa-user-shield"},
+           
         ],
-        "core": [
-            {"name": "Medical Records", "url": "admin:core_file_changelist", "icon": "fas fa-file-medical"},
-            {"name": "Upload Records", "url": "admin:core_file_add", "icon": "fas fa-upload"},
-        ],
+   
+   
         "reports": [
             {"name": "Communication Log", "url": "admin:core_communicationlog_changelist", "icon": "fas fa-envelope"},
             {"name": "Bulk Messaging", "url": "/admin/core/communicationlog/", "icon": "fas fa-mail-bulk"},
@@ -197,12 +198,7 @@ JAZZMIN_SETTINGS = {
             {"name": "Refunds", "url": "admin:donations_refund_changelist", "icon": "fas fa-undo"},
             {"name": "Exports", "url": "/admin/payments/paymentevent/", "icon": "fas fa-file-export"},
         ],
-        "analytics": [
-            {"name": "Donation Funnel", "url": "/admin/reports/", "icon": "fas fa-funnel-dollar"},
-            {"name": "Conversion", "url": "/admin/reports/", "icon": "fas fa-percentage"},
-            {"name": "Source Attribution", "url": "/admin/reports/", "icon": "fas fa-link"},
-            {"name": "Case Performance", "url": "/admin/reports/", "icon": "fas fa-chart-line"},
-        ],
+
         "auditlog": [
             {"name": "Audit Log", "url": "admin:reports_auditlog_changelist", "icon": "fas fa-clipboard-list"},
         ],
@@ -215,9 +211,7 @@ JAZZMIN_SETTINGS = {
         "donations.Donation": "fas fa-donate",
         "donations.Invoice": "fas fa-file-invoice-dollar",
         "donations.Receipt": "fas fa-receipt",
-        "core.File": "fas fa-file-medical",
-        "core.CommunicationLog": "fas fa-envelope",
-        "core.Settings": "fas fa-cogs",
+    
         "payments.PaymentEvent": "fas fa-credit-card",
         "reports.AuditLog": "fas fa-clipboard-list",
     },

@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}RHCI &mdash; BUILD A COMMUNITY WITH BETTER HEALTH{% endblock %}
@@ -51,21 +50,48 @@
       <a href="patients.html" class="btn btn-outline-primary btn-sm mt-2">See All Patients</a>
     </div>
     <div class="row">
-      <!-- Example patient card, repeat for 3-4 patients -->
-      <div class="col-md-3">
-        <div class="card shadow-sm mb-4">
-          <img src="images/patient_1.jpg" class="card-img-top" alt="Patient 1">
-          <div class="card-body">
-            <h5 class="card-title">Amina, 6</h5>
-            <p class="card-text">Needs surgery for cleft lip. Her smile can change with your help.</p>
-            <div class="progress mb-2">
-              <div class="progress-bar bg-success" style="width: 60%;">$600 / $1,000</div>
+      {% for case in cases %}
+        <div class="col-md-3">
+          <div class="card shadow-sm mb-4">
+            {% if case.patient.photo %}
+              <img src="{{ case.patient.photo.url }}" class="card-img-top" alt="{{ case.patient.first_name }}">
+            {% elif case.case_image %}
+              <img src="{{ case.case_image.url }}" class="card-img-top" alt="{{ case.patient.first_name }}">
+            {% else %}
+              <img src="{% static 'images/default_patient.jpg' %}" class="card-img-top" alt="No photo">
+            {% endif %}
+            <div class="card-body text-center">
+              <h5 class="card-title mb-1">
+                {{ case.patient.first_name }} {{ case.patient.last_name }}
+              </h5>
+              <div class="mb-2 text-muted small">{{ case.diagnosis }}</div>
+              <div class="mb-2">
+                <strong>Treatment Date:</strong> {{ case.start_date|date:"M d, Y" }}
+              </div>
+              <div class="mb-2">
+                <strong>Required:</strong> {{ case.target_amount }} {{ case.currency }}
+              </div>
+              {% with donated=case.amount_raised|default:0 %}
+                {% with percent=donated|divisibleby:case.target_amount|floatformat:0 %}
+                  <div class="mb-2">
+                    <div class="progress" style="height: 20px; border-radius: 10px;">
+                      <div class="progress-bar bg-success" style="width: {{ case.percent_raised }}%;">
+                        {{ case.percent_raised }}%
+                      </div>
+                    </div>
+                    <small class="text-muted">{{ case.amount_raised }} / {{ case.target_amount }} {{ case.currency }}</small>
+                  </div>
+                {% endwith %}
+              {% endwith %}
+              <a href="{% url 'patient_detail' case.patient.id %}" class="btn btn-primary btn-block rounded-pill mt-2">Donate Now</a>
             </div>
-            <a href="#" class="btn btn-primary btn-block">Donate to Help</a>
           </div>
         </div>
-      </div>
-      <!-- Repeat similar cards for other patients -->
+      {% empty %}
+        <div class="col-12">
+          <p>No published cases available at the moment.</p>
+        </div>
+      {% endfor %}
     </div>
   </div>
 </div>
@@ -203,5 +229,5 @@
       </div>
     </div>
 
-  </div>
+
 {% endblock %}

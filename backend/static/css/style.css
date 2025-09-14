@@ -1,3 +1,32 @@
+/* Custom RHCI login logo cube styles */
+.logo-cube-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.logo-cube {
+  width: 180px;
+  height: 180px;
+  background: #fff;
+  border-radius: 32px;
+  box-shadow: 0 6px 32px rgba(0, 82, 204, 0.12), 0 1.5px 6px rgba(0,0,0,0.08);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 1.5rem auto;
+  border: 3px solid var(--rhci-blue);
+  transition: box-shadow 0.2s;
+}
+.logo-cube img {
+  max-width: 80%;
+  max-height: 80%;
+  border-radius: 20px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0,82,204,0.10));
+}
+.logo-cube:hover {
+  box-shadow: 0 12px 48px rgba(0, 82, 204, 0.18), 0 3px 12px rgba(0,0,0,0.12);
+}
 /* Base */
 html {
   overflow-x: hidden; }

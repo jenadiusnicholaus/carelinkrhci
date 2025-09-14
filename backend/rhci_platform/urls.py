@@ -17,17 +17,24 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
-
+from django.conf import settings
+from django.conf.urls.static import static
 
 from core.views import home, about, howitworks, donate
 from apps.users.views import user_login
+from apps.beneficiaries.views import home as beneficiaries_home, patient_detail
+from apps.donations.views import make_donation
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', home, name='home'),
+    path('', beneficiaries_home, name='home'),
     path('about', about, name='about'),
     path('howitworks', howitworks, name='howitworks'),
     path('donate', donate, name='donate'),
     path('login', user_login, name='login'),
-    
+    path('patient/<int:patient_id>/', patient_detail, name='patient_detail'),
+    path('donate/<int:case_id>/', make_donation, name='make_donation'),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
