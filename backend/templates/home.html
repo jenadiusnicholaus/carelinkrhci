@@ -69,20 +69,16 @@
                 <strong>Treatment Date:</strong> {{ case.start_date|date:"M d, Y" }}
               </div>
               <div class="mb-2">
-                <strong>Required:</strong> {{ case.target_amount }} {{ case.currency }}
+                <strong>Required:</strong> ${{ case.target_amount }} {{ case.currency }}
               </div>
-              {% with donated=case.amount_raised|default:0 %}
-                {% with percent=donated|divisibleby:case.target_amount|floatformat:0 %}
-                  <div class="mb-2">
-                    <div class="progress" style="height: 20px; border-radius: 10px;">
-                      <div class="progress-bar bg-success" style="width: {{ case.percent_raised }}%;">
-                        {{ case.percent_raised }}%
-                      </div>
-                    </div>
-                    <small class="text-muted">{{ case.amount_raised }} / {{ case.target_amount }} {{ case.currency }}</small>
+              <div class="mb-2">
+                <div class="progress" style="height: 20px; border-radius: 10px;">
+                  <div class="progress-bar bg-success" style="width: {{ case.funding_percentage|floatformat:1 }}%;">
+                    {{ case.funding_percentage|floatformat:1 }}%
                   </div>
-                {% endwith %}
-              {% endwith %}
+                </div>
+                <small class="text-muted">${{ case.amount_raised }} / ${{ case.target_amount }} {{ case.currency }}</small>
+              </div>
               <a href="{% url 'patient_detail' case.patient.id %}" class="btn btn-primary btn-block rounded-pill mt-2">Donate Now</a>
             </div>
           </div>

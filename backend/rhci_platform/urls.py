@@ -32,8 +32,8 @@ urlpatterns = [
     path('howitworks', howitworks, name='howitworks'),
     path('donate', donate, name='donate'),
     path('login', user_login, name='login'),
-    path('patient/<int:patient_id>/', patient_detail, name='patient_detail'),
-    path('donate/<int:case_id>/', make_donation, name='make_donation'),
+    path('patient/<uuid:patient_id>/', patient_detail, name='patient_detail'),
+    path('donate/<uuid:case_id>/', make_donation, name='make_donation'),
 ]
 
 if settings.DEBUG:

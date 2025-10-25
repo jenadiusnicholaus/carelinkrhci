@@ -1,23 +1,14 @@
 from django.db import models
-from django.contrib.auth import get_user_model
-
-User = get_user_model()
+import uuid
 
 class Patient(models.Model):
-    GENDER_CHOICES = [
-        ('M', 'Male'),
-        ('F', 'Female'),
-        ('O', 'Other'),
-    ]
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
-    dob = models.DateField()
-    gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
-    city = models.CharField(max_length=100)
-    region = models.CharField(max_length=100)
-    guardian_name = models.CharField(max_length=100, blank=True, null=True)
-    guardian_contact = models.CharField(max_length=50, blank=True, null=True)
-    photo = models.ImageField(upload_to='patients/photos/', blank=True, null=True)
+    dob = models.DateField(null=True, blank=True)
+    gender = models.CharField(max_length=10, null=True, blank=True)
+    city = models.CharField(max_length=100, null=True, blank=True)
+    region = models.CharField(max_length=100, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -26,65 +17,66 @@ class Patient(models.Model):
 class PatientCase(models.Model):
     STATUS_CHOICES = [
         ('draft', 'Draft'),
-        ('pending', 'Pending'),
         ('published', 'Published'),
-        ('paused', 'Paused'),
         ('completed', 'Completed'),
-        ('archived', 'Archived'),
     ]
+    
+    CURRENCY_CHOICES = [
+        ('USD', 'US Dollar'),
+        ('TZS', 'Tanzanian Shilling'),
+        ('EUR', 'Euro'),
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='cases')
     title = models.CharField(max_length=200)
-    story = models.TextField()
-    diagnosis = models.CharField(max_length=200)
-    hospital_name = models.CharField(max_length=200)
-    doctor_name = models.CharField(max_length=200)
-    target_amount = models.DecimalField(max_digits=12, decimal_places=2)
-    currency = models.CharField(max_length=10, default='TZS')
-    start_date = models.DateField()
-    end_date = models.DateField()
+    diagnosis = models.TextField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
-    case_image = models.ImageField(upload_to='cases/images/', blank=True, null=True)  # renamed and new folder
-    published_at = models.DateTimeField(blank=True, null=True)
+    target_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
+    currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default='USD')
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.title
 
     @property
     def amount_raised(self):
-        return sum(d.amount for d in self.donations.filter(status='Succeeded'))
+        """Calculate total amount raised from donations"""
+        from apps.donations.models import Donation
+        return Donation.objects.filter(
+            case=self, 
+            status='completed'
+        ).aggregate(
+            total=models.Sum('amount')
+        )['total'] or 0.00
 
     @property
-    def percent_raised(self):
+    def funding_percentage(self):
+        """Calculate percentage of target amount raised"""
         if self.target_amount > 0:
-            return int((self.amount_raised / self.target_amount) * 100)
+            return min(100, (float(self.amount_raised) / float(self.target_amount)) * 100)
         return 0
 
     @property
-    def progress_offset(self):
-        # 389.56 is the circumference for r=62
-        if hasattr(self, 'percent_raised'):
-            return 389.56 - (self.percent_raised or 0) * 3.8956
-        return 389.56
+    def remaining_amount(self):
+        """Calculate remaining amount needed"""
+        return max(0, self.target_amount - self.amount_raised)
 
 class TreatmentStep(models.Model):
     STATUS_CHOICES = [
-        ('planned', 'Planned'),
+        ('pending', 'Pending'),
         ('in_progress', 'In Progress'),
         ('completed', 'Completed'),
-        ('delayed', 'Delayed'),
     ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     case = models.ForeignKey(PatientCase, on_delete=models.CASCADE, related_name='treatment_steps')
     title = models.CharField(max_length=200)
-    description = models.TextField()
-    planned_date = models.DateField()
-    actual_date = models.DateField(blank=True, null=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='planned')
-    order_index = models.PositiveIntegerField()
-
-    class Meta:
-        ordering = ['order_index']
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    planned_date = models.DateField(null=True, blank=True)
+    actual_date = models.DateField(null=True, blank=True)
+    order_index = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.title
@@ -97,30 +89,35 @@ class BudgetItem(models.Model):
         ('supplies', 'Supplies'),
         ('transport', 'Transport'),
     ]
-    category = models.CharField(max_length=30, choices=CATEGORY_CHOICES)
-    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='budget_items', null=True, blank=True)
-    case = models.ForeignKey(PatientCase, on_delete=models.CASCADE, related_name='budget_items', null=True, blank=True)
-    cost = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='budget_items')
+    case = models.ForeignKey(PatientCase, on_delete=models.CASCADE, related_name='budget_items')
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES)
+    cost = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     expected_date = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.get_category_display()} ({self.case})"
+        return f"{self.category} - {self.cost}"
 
 class MedicalRecord(models.Model):
     RECORD_TYPE_CHOICES = [
-        ('doctor_letter', 'Doctor Letter'),
         ('lab_result', 'Lab Result'),
-        ('id', 'ID'),
+        ('xray', 'X-Ray'),
+        ('ct_scan', 'CT Scan'),
+        ('mri', 'MRI'),
+        ('report', 'Medical Report'),
+        ('prescription', 'Prescription'),
     ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     case = models.ForeignKey(PatientCase, on_delete=models.CASCADE, related_name='medical_records')
-    record_type = models.CharField(max_length=20, choices=RECORD_TYPE_CHOICES)
-    file = models.FileField(upload_to='medical_records/')
-    notes = models.TextField(blank=True, null=True)
-    uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    record_type = models.CharField(max_length=50, choices=RECORD_TYPE_CHOICES)
+    file_url = models.URLField(null=True, blank=True)
+    notes = models.TextField(null=True, blank=True)
+    uploaded_by = models.CharField(max_length=100, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.record_type} - {self.case.title}"
-
-# Example usage in your view
-# budget_items = BudgetItem.objects.filter(case=selected_case, patient=selected_patient)

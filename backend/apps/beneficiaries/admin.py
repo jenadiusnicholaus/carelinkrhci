@@ -34,7 +34,7 @@ class TreatmentStepAdmin(admin.ModelAdmin):
 
 @admin.register(BudgetItem)
 class BudgetItemAdmin(admin.ModelAdmin):
-    list_display = ('id', 'category', 'patient', 'case', 'cost', 'expected_date')  # Remove 'diagnostics'
+    list_display = ('id', 'category', 'patient', 'case', 'cost', 'expected_date')
 
 @admin.register(MedicalRecord)
 class MedicalRecordAdmin(admin.ModelAdmin):

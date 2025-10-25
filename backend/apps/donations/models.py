@@ -1,81 +1,92 @@
 from django.db import models
-from django.conf import settings
+from apps.beneficiaries.models import PatientCase
+from apps.users.models import User
+import uuid
 
 class Donation(models.Model):
-    SOURCE_CHOICES = [
-        ('web', 'Web'),
-        ('mobile', 'Mobile'),
-        ('referral', 'Referral'),
-    ]
-    PAYMENT_METHOD_CHOICES = [
-        ('MobileMoney', 'Mobile Money'),
-        ('Card', 'Card'),
-    ]
     STATUS_CHOICES = [
-        ('Initiated', 'Initiated'),
-        ('Succeeded', 'Succeeded'),
-        ('Failed', 'Failed'),
-        ('Refunded', 'Refunded'),
+        ('pending', 'Pending'),
+        ('completed', 'Completed'),
+        ('failed', 'Failed'),
+        ('refunded', 'Refunded'),
     ]
-    case = models.ForeignKey('beneficiaries.PatientCase', on_delete=models.CASCADE, related_name='donations')
-    donor = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='donations')
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
-    currency = models.CharField(max_length=10)
-    source = models.CharField(max_length=10, choices=SOURCE_CHOICES)
-    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES)
-    is_anonymous = models.BooleanField(default=False)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Initiated')
-    payment_ref = models.CharField(max_length=100, blank=True, null=True)
-    invoice = models.ForeignKey('Invoice', on_delete=models.SET_NULL, null=True, blank=True, related_name='donations')
-    receipt = models.ForeignKey('Receipt', on_delete=models.SET_NULL, null=True, blank=True, related_name='donations')
+    
+    CURRENCY_CHOICES = [
+        ('USD', 'US Dollar'),
+        ('EUR', 'Euro'),
+        ('GBP', 'British Pound'),
+    ]
+    
+    PAYMENT_METHOD_CHOICES = [
+        ('card', 'Credit/Debit Card'),
+        ('paypal', 'PayPal'),
+        ('bank_transfer', 'Bank Transfer'),
+    ]
+    
+    SOURCE_CHOICES = [
+        ('web', 'Website'),
+        ('mobile', 'Mobile App'),
+        ('api', 'API'),
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    case = models.ForeignKey(PatientCase, on_delete=models.CASCADE, related_name='donations')
+    donor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='donations')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default='USD')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default='card')
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default='web')
+    payment_ref = models.CharField(max_length=100, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
+    
     def __str__(self):
         return f"Donation {self.id} - {self.amount} {self.currency}"
 
 class Invoice(models.Model):
     STATUS_CHOICES = [
-        ('Pending', 'Pending'),
-        ('Paid', 'Paid'),
-        ('Cancelled', 'Cancelled'),
-        ('Expired', 'Expired'),
+        ('draft', 'Draft'),
+        ('sent', 'Sent'),
+        ('paid', 'Paid'),
+        ('overdue', 'Overdue'),
+        ('cancelled', 'Cancelled'),
     ]
+    
     invoice_number = models.CharField(max_length=50, unique=True)
-    case = models.ForeignKey('beneficiaries.PatientCase', on_delete=models.CASCADE, related_name='invoices')
-    donor_contact = models.JSONField(default=dict)
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
-    currency = models.CharField(max_length=10)
-    due_at = models.DateTimeField()
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
-    payment_link = models.URLField(blank=True, null=True)
+    case = models.ForeignKey(PatientCase, on_delete=models.CASCADE, related_name='invoices')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, default='USD')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    due_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
+    
     def __str__(self):
         return f"Invoice {self.invoice_number}"
 
 class Receipt(models.Model):
     receipt_number = models.CharField(max_length=50, unique=True)
-    donation = models.ForeignKey('Donation', on_delete=models.CASCADE, related_name='receipts')
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
-    currency = models.CharField(max_length=10)
+    donation = models.OneToOneField(Donation, on_delete=models.CASCADE, related_name='receipt')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, default='USD')
     issued_at = models.DateTimeField(auto_now_add=True)
-
+    
     def __str__(self):
         return f"Receipt {self.receipt_number}"
 
 class Refund(models.Model):
     STATUS_CHOICES = [
-        ('Requested', 'Requested'),
-        ('Approved', 'Approved'),
-        ('Declined', 'Declined'),
-        ('Processed', 'Processed'),
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('processed', 'Processed'),
+        ('rejected', 'Rejected'),
     ]
-    donation = models.ForeignKey('Donation', on_delete=models.CASCADE, related_name='refunds')
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
-    reason_code = models.CharField(max_length=100)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Requested')
-    processed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    donation = models.ForeignKey(Donation, on_delete=models.CASCADE, related_name='refunds')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    processed_by = models.CharField(max_length=100, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
+    
     def __str__(self):
         return f"Refund {self.id} - {self.amount}"
